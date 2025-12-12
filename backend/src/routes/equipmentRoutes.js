@@ -2,21 +2,35 @@
 const express = require("express");
 const router = express.Router();
 
-const equipmentController = require("../controllers/equipmentController");
+let equipments = [];
 
-// GET /equipment
-router.get("/", equipmentController.getAll);
+// GET /equipments
+router.get("/", (req, res) => {
+  res.json(equipments);
+});
 
-router.get("/:id", equipmentController.getById);
+// POST /equipments
+router.post("/", (req, res) => {
+  const { name, description, pricePerDay, status, categoryId } = req.body;
 
+  const newEquipment = {
+    id: Date.now(),
+    name,
+    description,
+    pricePerDay: Number(pricePerDay),
+    status: status || "AVAILABLE",
+    categoryId: categoryId ?? null,
+  };
 
-// POST /equipment
-router.post("/", equipmentController.create);
+  equipments.push(newEquipment);
+  res.status(201).json(newEquipment);
+});
 
-// PUT /equipment/:id
-router.put("/:id", equipmentController.update);
-
-// DELETE /equipment/:id
-router.delete("/:id", equipmentController.remove);
+// DELETE /equipments/:id
+router.delete("/:id", (req, res) => {
+  const id = Number(req.params.id);
+  equipments = equipments.filter((e) => e.id !== id);
+  res.json({ ok: true });
+});
 
 module.exports = router;
