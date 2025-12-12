@@ -1,0 +1,24 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Category {
+  id          Int         @id @default(autoincrement())
+  name        String
+  equipments  Equipment[]
+}
+
+model Equipment {
+  id          Int         @id @default(autoincrement())
+  name        String
+  description String?
+  dailyPrice  Float
+  status      String      @default("AVAILABLE")
+  categoryId  Int
+  category    Category    @relation(fields: [categoryId], references: [id])
+}
