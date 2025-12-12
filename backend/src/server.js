@@ -15,6 +15,9 @@ app.use((req, res, next) => {
 });
 
 app.get("/api/health", (req, res) => res.json({ ok: true }));
+app.get("/", (req, res) => {
+  res.send("API is running. Try /api/health");
+});
 app.use("/api/reservations", reservationsRouter);
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => console.log(`API running on http://localhost:${PORT}`));
