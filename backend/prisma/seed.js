@@ -1,30 +1,49 @@
-// prisma/seed.js
+// backend/prisma/seed.js
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 
-async function getOrCreateCategoryByName(name) {
-  const existing = await prisma.category.findFirst({
-    where: { name },
-  });
-
+async function getOrCreateCategory(name) {
+  const existing = await prisma.category.findFirst({ where: { name } });
   if (existing) return existing;
+  return prisma.category.create({ data: { name } });
+}
 
-  return prisma.category.create({
-    data: { name },
-  });
+async function getOrCreateEquipment(name, data) {
+  const existing = await prisma.equipment.findFirst({ where: { name } });
+  if (existing) return existing;
+  return prisma.equipment.create({ data });
 }
 
 async function main() {
-  const categoriesNames = ["Ski", "Casque de ski", "Snowboard"];
+  const ski = await getOrCreateCategory("Ski");
+  const casque = await getOrCreateCategory("Casque de ski");
+  const snowboard = await getOrCreateCategory("Snowboard");
 
-  const categories = [];
-  for (const name of categoriesNames) {
-    const cat = await getOrCreateCategoryByName(name);
-    categories.push(cat);
-  }
+  await getOrCreateEquipment("Skis Rossignol", {
+    name: "Skis Rossignol",
+    description: "Skis polyvalents piste",
+    dailyPrice: 25,
+    status: "AVAILABLE",
+    categoryId: ski.id,
+  });
 
-  console.log("✅ Seed terminé (catégories créées/réutilisées)");
-  console.log(categories);
+  await getOrCreateEquipment("Casque Salomon", {
+    name: "Casque Salomon",
+    description: "Casque léger et confortable",
+    dailyPrice: 8,
+    status: "AVAILABLE",
+    categoryId: casque.id,
+  });
+
+  await getOrCreateEquipment("Snowboard Burton", {
+    name: "Snowboard Burton",
+    description: "Snowboard all-mountain",
+    dailyPrice: 30,
+    status: "AVAILABLE",
+    categoryId: snowboard.id,
+  });
+
+  console.log("✅ Seed terminé (categories + equipments)");
 }
 
 main()
