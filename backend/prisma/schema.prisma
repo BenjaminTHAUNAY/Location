@@ -8,10 +8,11 @@ generator client {
 }
 
 model Category {
-  id          Int         @id @default(autoincrement())
-  name        String
-  equipments  Equipment[]
+  id         Int         @id @default(autoincrement())
+  name       String      @unique
+  equipments Equipment[]
 }
+
 
 model Equipment {
   id          Int         @id @default(autoincrement())
