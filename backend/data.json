@@ -1,0 +1,37 @@
+{
+  "users": [
+    {
+      "id": 1765480379529,
+      "name": "Alice",
+      "email": "alice@test.com",
+      "password": "123"
+    },
+    {
+      "id": 1765481229354,
+      "name": "Alice",
+      "email": "alice@test.com",
+      "password": "123"
+    },
+    {
+      "id": 1765490517724,
+      "name": "Alice",
+      "email": "alice@test.com",
+      "password": "123"
+    }
+  ],
+  "equipment": [
+    {
+      "id": 1765490517736,
+      "name": "Vélo elliptique",
+      "status": "available"
+    }
+  ],
+  "reservations": [
+    {
+      "id": 1765490517742,
+      "date": "2025-12-11T22:01:57.742Z",
+      "userId": 1765490517724,
+      "equipmentId": 1765490517736
+    }
+  ]
+}
