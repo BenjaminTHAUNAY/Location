@@ -1,36 +1,68 @@
-// backend/src/routes/equipmentRoutes.js
 const express = require("express");
 const router = express.Router();
-
-let equipments = [];
+const prisma = require("../prismaClient");
 
 // GET /equipments
-router.get("/", (req, res) => {
-  res.json(equipments);
+router.get("/", async (req, res) => {
+  try {
+    const equipments = await prisma.equipment.findMany({
+      include: { category: true },
+    });
+    res.json(equipments);
+  } catch (e) {
+    res.status(500).json({ error: "Error fetching equipments" });
+  }
+});
+
+// GET /equipments/:id
+router.get("/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const equipment = await prisma.equipment.findUnique({
+      where: { id },
+      include: { category: true },
+    });
+    if (!equipment) return res.status(404).json({ error: "Equipment not found" });
+    res.json(equipment);
+  } catch (e) {
+    res.status(500).json({ error: "Error fetching equipment" });
+  }
 });
 
 // POST /equipments
-router.post("/", (req, res) => {
-  const { name, description, pricePerDay, status, categoryId } = req.body;
+router.post("/", async (req, res) => {
+  try {
+    const { name, description, dailyPrice, status, categoryId } = req.body;
 
-  const newEquipment = {
-    id: Date.now(),
-    name,
-    description,
-    pricePerDay: Number(pricePerDay),
-    status: status || "AVAILABLE",
-    categoryId: categoryId ?? null,
-  };
+    if (!name) return res.status(400).json({ error: "name is required" });
+    if (dailyPrice === undefined) return res.status(400).json({ error: "dailyPrice is required" });
+    if (!categoryId) return res.status(400).json({ error: "categoryId is required" });
 
-  equipments.push(newEquipment);
-  res.status(201).json(newEquipment);
+    const created = await prisma.equipment.create({
+      data: {
+        name,
+        description: description ?? null,
+        dailyPrice: Number(dailyPrice),
+        status: status ?? "AVAILABLE",
+        categoryId: Number(categoryId),
+      },
+    });
+
+    res.status(201).json(created);
+  } catch (e) {
+    res.status(500).json({ error: "Error creating equipment" });
+  }
 });
 
 // DELETE /equipments/:id
-router.delete("/:id", (req, res) => {
-  const id = Number(req.params.id);
-  equipments = equipments.filter((e) => e.id !== id);
-  res.json({ ok: true });
+router.delete("/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    await prisma.equipment.delete({ where: { id } });
+    res.status(204).send();
+  } catch (e) {
+    res.status(500).json({ error: "Error deleting equipment" });
+  }
 });
 
 module.exports = router;
