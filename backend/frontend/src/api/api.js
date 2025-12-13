@@ -25,42 +25,21 @@ export async function fetchCategoryById(id) {
   return data;
 }
 
-// ----------- EQUIPMENTS -----------
+// ----------- EQUIPMENT (API plural: /equipments) -----------
 export async function fetchEquipments() {
   const { data } = await api.get("/equipments");
   return data;
 }
 
 export async function createEquipment(payload) {
-  /**
-   * Backend Prisma (schema.prisma) attend :
-   * { name, description?, dailyPrice, status, categoryId }
-   *
-   * On accepte aussi pricePerDay (si ton form l'utilise encore),
-   * et on le convertit en dailyPrice.
-   */
-  const normalized = {
-    ...payload,
-    dailyPrice:
-      payload.dailyPrice !== undefined
-        ? Number(payload.dailyPrice)
-        : payload.pricePerDay !== undefined
-        ? Number(payload.pricePerDay)
-        : undefined,
-    categoryId:
-      payload.categoryId !== undefined ? Number(payload.categoryId) : undefined,
-  };
-
-  // Si tu as encore payload.pricePerDay, on l'enlève pour éviter confusion
-  delete normalized.pricePerDay;
-
-  const { data } = await api.post("/equipments", normalized);
+  // attendu par Prisma: { name, description?, dailyPrice, status, categoryId }
+  const { data } = await api.post("/equipments", payload);
   return data;
 }
 
 export async function deleteEquipment(id) {
-  await api.delete(`/equipments/${id}`);
-  return true;
+  const { data } = await api.delete(`/equipments/${id}`);
+  return data;
 }
 
 export default api;
